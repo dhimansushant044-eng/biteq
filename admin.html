@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — BiteQ</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body { background: var(--bg-secondary); }
+
+    /* ── Top bar ─────────────────────────────────────── */
+    .admin-topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sticky);
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-5);
+      height: 60px;
+    }
+
+    .admin-topbar__logo {
+      display: flex; align-items: center; gap: var(--space-2);
+      text-decoration: none;
+    }
+
+    .admin-topbar__logo-icon {
+      width: 32px; height: 32px;
+      background: var(--primary); border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; box-shadow: var(--shadow-primary);
+    }
+
+    .admin-topbar__logo-text {
+      font-size: var(--text-md); font-weight: 800;
+      letter-spacing: -0.04em; color: var(--text);
+    }
+
+    .admin-topbar__logo-text span { color: var(--primary); }
+
+    .admin-topbar__title {
+      font-size: var(--text-base); font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    /* ── Page layout ─────────────────────────────────── */
+    .admin-page {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: var(--space-6) var(--space-4) var(--space-12);
+    }
+
+    .page-heading {
+      font-size: var(--text-2xl); font-weight: 900;
+      letter-spacing: -0.04em; color: var(--text);
+      margin-bottom: var(--space-1);
+    }
+
+    .page-heading span { color: var(--primary); }
+
+    .page-sub {
+      font-size: var(--text-sm); color: var(--text-muted);
+      margin-bottom: var(--space-6);
+    }
+
+    /* ── Card ────────────────────────────────────────── */
+    .card {
+      background: var(--bg);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      margin-bottom: var(--space-5);
+      overflow: hidden;
+      animation: fadeUp 0.3s var(--ease-out) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card:nth-child(2) { animation-delay: 0.06s; }
+    .card:nth-child(3) { animation-delay: 0.12s; }
+    .card:nth-child(4) { animation-delay: 0.18s; }
+
+    .card__head {
+      display: flex; align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--border-light);
+      background: var(--bg-secondary);
+    }
+
+    .card__head-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius);
+      background: var(--primary-ghost);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+
+    .card__head-title {
+      font-size: var(--text-base); font-weight: 800;
+      letter-spacing: -0.02em; color: var(--text);
+    }
+
+    .card__head-sub {
+      font-size: var(--text-xs); color: var(--text-muted);
+      font-weight: 400; margin-top: 1px;
+    }
+
+    .card__body { padding: var(--space-5); }
+
+    /* ── Form grid ───────────────────────────────────── */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-4);
+    }
+
+    @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+
+    .form-row--full { grid-template-columns: 1fr; }
+
+    .form-group { margin-bottom: var(--space-4); }
+    .form-group:last-child { margin-bottom: 0; }
+
+    /* ── Menu Builder ────────────────────────────────── */
+    .cat-list {
+      display: flex; flex-direction: column;
+      gap: var(--space-3); margin-bottom: var(--space-4);
+    }
+
+    .cat-block {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color var(--dur) var(--ease);
+    }
+    .cat-block:focus-within { border-color: rgba(255,107,0,0.3); }
+
+    .cat-block__head {
+      display: flex; align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .cat-name-input {
+      flex: 1; border: none; background: transparent;
+      font-size: var(--text-sm); font-weight: 700;
+      color: var(--text); outline: none;
+      padding: var(--space-1) 0; font-family: inherit;
+    }
+    .cat-name-input::placeholder { color: var(--text-muted); font-weight: 400; }
+
+    .cat-block__actions {
+      display: flex; align-items: center; gap: var(--space-1);
+    }
+
+    .icon-btn {
+      width: 28px; height: 28px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; color: var(--text-muted);
+      cursor: pointer; transition: all var(--dur) var(--ease);
+      background: transparent; border: none;
+    }
+    .icon-btn:hover { background: var(--card); }
+    .icon-btn--danger:hover { background: #fef2f2; color: var(--error); }
+    .icon-btn--add:hover    { background: var(--primary-ghost); color: var(--primary); }
+
+    /* Item rows */
+    .item-list { display: flex; flex-direction: column; }
+
+    .item-row {
+      display: flex; align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--border-light);
+      transition: background var(--dur-fast) var(--ease);
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-row:hover { background: var(--bg-secondary); }
+
+    .item-num {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700;
+      color: var(--text-muted); flex-shrink: 0;
+    }
+
+    .item-row__name { flex: 1; }
+    .item-row__price { width: 100px; flex-shrink: 0; }
+
+    .item-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.4rem var(--space-3);
+      font-size: var(--text-sm); font-weight: 500;
+      color: var(--text); background: var(--bg);
+      outline: none; font-family: inherit;
+      transition: border-color var(--dur) var(--ease),
+                  box-shadow var(--dur) var(--ease);
+    }
+    .item-input::placeholder { color: var(--text-muted); font-weight: 400; }
+    .item-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-ghost);
+    }
+
+    .price-wrap { position: relative; }
+    .price-wrap::before {
+      content: '₹';
+      position: absolute; left: 9px; top: 50%;
+      transform: translateY(-50%);
+      font-size: var(--text-sm); font-weight: 700;
+      color: var(--text-muted); pointer-events: none;
+    }
+    .price-wrap .item-input { padding-left: 22px; font-weight: 700; }
+
+    /* Add item button */
+    .add-item-row {
+      padding: var(--space-3) var(--space-4);
+      background: var(--bg-secondary);
+      border-top: 1px dashed var(--border);
+    }
+
+    .btn-add-item {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      font-size: var(--text-xs); font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-ghost);
+      border: 1.5px dashed rgba(255,107,0,0.3);
+      border-radius: var(--radius-full);
+      padding: var(--space-1) var(--space-3);
+      cursor: pointer; font-family: inherit;
+      transition: all var(--dur) var(--ease);
+    }
+    .btn-add-item:hover { background: rgba(255,107,0,0.12); border-style: solid; }
+
+    /* Add category button */
+    .btn-add-cat {
+      display: flex; align-items: center; justify-content: center;
+      gap: var(--space-2); width: 100%;
+      padding: var(--space-3);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-lg);
+      font-size: var(--text-sm); font-weight: 700;
+      color: var(--text-muted); background: transparent;
+      cursor: pointer; font-family: inherit;
+      transition: all var(--dur) var(--ease);
+    }
+    .btn-add-cat:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-ghost);
+    }
+
+    /* ── Save row ────────────────────────────────────── */
+    .save-row {
+      display: flex; align-items: center;
+      justify-content: flex-end;
+      gap: var(--space-3);
+      padding: var(--space-4) var(--space-5);
+      border-top: 1px solid var(--border-light);
+      background: var(--bg-secondary);
+    }
+
+    @media (max-width: 480px) {
+      .save-row { flex-direction: column-reverse; }
+      .save-row .btn { width: 100%; }
+    }
+
+    /* ── Restaurant list ─────────────────────────────── */
+    .rest-list {
+      display: flex; flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .rest-item {
+      display: flex; align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-4);
+      background: var(--bg);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+      transition: transform var(--dur) var(--ease-spring),
+                  box-shadow var(--dur) var(--ease),
+                  border-color var(--dur) var(--ease);
+    }
+    .rest-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+      border-color: rgba(255,107,0,0.15);
+    }
+
+    .rest-item__avatar {
+      width: 44px; height: 44px;
+      border-radius: var(--radius);
+      background: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 900;
+      color: #fff; letter-spacing: -0.04em;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-primary);
+    }
+
+    .rest-item__info { flex: 1; min-width: 0; }
+
+    .rest-item__name {
+      font-size: var(--text-base); font-weight: 800;
+      letter-spacing: -0.02em; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .rest-item__meta {
+      display: flex; align-items: center;
+      gap: var(--space-3); flex-wrap: wrap;
+      margin-top: 3px;
+    }
+
+    .rest-item__meta span {
+      font-size: var(--text-xs); color: var(--text-muted);
+      font-weight: 500; display: flex; align-items: center; gap: 4px;
+    }
+
+    .rest-item__actions {
+      display: flex; align-items: center;
+      gap: var(--space-2); flex-shrink: 0; flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    @media (max-width: 600px) {
+      .rest-item { flex-wrap: wrap; }
+      .rest-item__actions {
+        width: 100%;
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--border-light);
+        justify-content: flex-start;
+      }
+    }
+
+    /* Empty list */
+    .list-empty {
+      text-align: center;
+      padding: var(--space-10) var(--space-6);
+    }
+    .list-empty__icon  { font-size: 2.8rem; opacity: 0.3; margin-bottom: var(--space-3); }
+    .list-empty__title { font-size: var(--text-md); font-weight: 700; color: var(--text); }
+    .list-empty__sub   { font-size: var(--text-sm); color: var(--text-muted); margin-top: var(--space-1); }
+
+    /* ── Toast ───────────────────────────────────────── */
+    .toast-container {
+      position: fixed;
+      bottom: var(--space-6);
+      left: 50%; transform: translateX(-50%);
+      z-index: 300;
+      display: flex; flex-direction: column-reverse;
+      gap: var(--space-2); pointer-events: none;
+    }
+
+    /* ── Field error ─────────────────────────────────── */
+    .field-error {
+      font-size: var(--text-xs); color: var(--error);
+      font-weight: 500; margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Top bar ───────────────────────────────────────── -->
+<header class="admin-topbar">
+  <a href="index.html" class="admin-topbar__logo">
+    <div class="admin-topbar__logo-icon">🍽️</div>
+    <span class="admin-topbar__logo-text">Bite<span>Q</span></span>
+  </a>
+  <span class="admin-topbar__title">Admin Panel</span>
+</header>
+
+<!-- ── Page ─────────────────────────────────────────── -->
+<div class="admin-page">
+
+  <h1 class="page-heading">Restaurant <span>Manager</span></h1>
+  <p class="page-sub">Add restaurants, build menus and generate QR codes.</p>
+
+  <!-- ═══════════════════════════════════════════════
+       SECTION 1 — Restaurant Details
+       ═══════════════════════════════════════════════ -->
+  <div class="card">
+    <div class="card__head">
+      <div class="card__head-icon">🏪</div>
+      <div>
+        <div class="card__head-title">Restaurant Details</div>
+        <div class="card__head-sub">Basic info about the restaurant.</div>
+      </div>
+    </div>
+    <div class="card__body">
+
+      <div class="form-row">
+        <!-- Name -->
+        <div class="form-group">
+          <label class="form-label" for="inputName">
+            Name <span class="required">*</span>
+          </label>
+          <input
+            type="text" id="inputName"
+            class="form-input"
+            placeholder="e.g. Spice Garden"
+            autocomplete="off"
+          />
+          <div class="field-error" id="errName" style="display:none;"></div>
+        </div>
+
+        <!-- ID -->
+        <div class="form-group">
+          <label class="form-label" for="inputId">
+            Restaurant ID <span class="required">*</span>
+          </label>
+          <input
+            type="text" id="inputId"
+            class="form-input"
+            placeholder="e.g. spice-garden"
+            autocomplete="off"
+          />
+          <div class="form-help">Lowercase, numbers &amp; hyphens only.</div>
+          <div class="field-error" id="errId" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- Phone -->
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label" for="inputPhone">
+          WhatsApp Number <span class="required">*</span>
+        </label>
+        <div style="display:flex;align-items:stretch;gap:0;">
+          <span style="
+            display:flex;align-items:center;
+            padding:0 var(--space-3);
+            background:var(--card);
+            border:1.5px solid var(--border); border-right:none;
+            border-radius:var(--radius) 0 0 var(--radius);
+            font-size:var(--text-sm);font-weight:700;color:var(--text-secondary);
+            white-space:nowrap;
+          ">🇮🇳 +91</span>
+          <input
+            type="tel" id="inputPhone"
+            class="form-input"
+            placeholder="98765 43210"
+            maxlength="10"
+            style="border-radius:0 var(--radius) var(--radius) 0;"
+          />
+        </div>
+        <div class="form-help">10-digit mobile — no country code.</div>
+        <div class="field-error" id="errPhone" style="display:none;"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SECTION 2 — Menu Builder
+       ═══════════════════════════════════════════════ -->
+  <div class="card">
+    <div class="card__head">
+      <div class="card__head-icon">🍕</div>
+      <div>
+        <div class="card__head-title">Menu Builder</div>
+        <div class="card__head-sub">Add categories and items.</div>
+      </div>
+      <span class="badge badge--success" id="itemCountBadge" style="margin-left:auto;">0 items</span>
+    </div>
+    <div class="card__body">
+
+      <!-- Dynamic category list -->
+      <div class="cat-list" id="catList"></div>
+
+      <!-- Add category -->
+      <button class="btn-add-cat" id="btnAddCat" type="button">
+        ＋ &nbsp;Add Category
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SECTION 3 — Save Button
+       ═══════════════════════════════════════════════ -->
+  <div class="card" style="animation-delay:0.18s;">
+    <div class="save-row">
+      <button class="btn btn--ghost" onclick="resetForm()" type="button">🔄 Reset</button>
+      <button class="btn btn--primary btn--lg" onclick="saveRestaurant()" id="btnSave" type="button">
+        💾 &nbsp;Save Restaurant
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SECTION 4 — Restaurant List
+       ═══════════════════════════════════════════════ -->
+  <div class="card" style="animation-delay:0.24s;">
+    <div class="card__head">
+      <div class="card__head-icon">📋</div>
+      <div>
+        <div class="card__head-title">Saved Restaurants</div>
+        <div class="card__head-sub">Manage all restaurants.</div>
+      </div>
+      <span class="badge badge--neutral" id="restCountBadge" style="margin-left:auto;">0 total</span>
+    </div>
+    <div class="card__body" style="padding:var(--space-4);">
+      <div class="rest-list" id="restList">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+</div><!-- /admin-page -->
+
+<!-- ── Toast container ──────────────────────────────── -->
+<div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
+
+<!-- ── Scripts ───────────────────────────────────────── -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+
+</body>
+</html>
